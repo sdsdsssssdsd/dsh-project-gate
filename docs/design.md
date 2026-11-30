@@ -91,6 +91,8 @@ try {
 
 解析得到就发布真 schema，解析不到就靠 `DEFAULTS` 与 patch 传入的 `config` 工作，功能不降级。`maxSteersPerTurn` 的 0–9 约束在代码里 clamp，不依赖 schema 校验。
 
+`enabled` 走的是另一条路：它不新增分支，而是在 `withScope()` 里把 `projectRoot` 置成空串。三个钩子本来就有「没有根就直接 `return next()`」的短路，于是关闭一个项目只是让这个短路稳定成立——台账、标记、缓存都不必动。项目写在 `.project-gate.json` 里只影响自己；写在 profile 的 `config` 里则全局关闭（此时任何目录都不再有根）。
+
 ## 八、失败时怎么退化
 
 三条降级路径，都是「少管一点」而不是「崩掉」：

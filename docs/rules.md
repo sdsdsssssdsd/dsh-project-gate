@@ -98,6 +98,7 @@ tap.attach(sessionId, name, { ok, error, text })
 
 | 键 | 默认 | 作用 |
 |---|---|---|
+| `enabled` | `true` | `false` = 退休：根强制为空串，三个钩子直接放行（项目可写在自己的 `.project-gate.json`，profile 里写则全局停用） |
 | `projectRoot` | `'auto'` | `'auto'` = 从会话 cwd 上溯找 `feature_list.json`，找到即执法；绝对路径 = 只钉这一个项目；`''` = 全部 inert |
 | `requireAcceptance` | `true` | 关掉则不查验收 |
 | `requireCommit` | `true` | 关掉则不查 commit |

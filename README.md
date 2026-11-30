@@ -84,6 +84,7 @@ just wants the guards — no acceptance command, no progress ledger — needs on
 
 | Key | Default | Meaning |
 |---|---|---|
+| `enabled` | `true` | `false` retires the gate here: the root is forced empty and all three hooks pass through. A project may set it in `.project-gate.json`; a profile may set it globally |
 | `projectRoot` | `'auto'` | `'auto'` = follow the session's cwd up to the nearest `feature_list.json`; absolute path = pin one project; `''` = inert everywhere |
 | `mode` | `''` | `'full'`, `'lite'`, or `''` = infer from the marker |
 | `markers` | `['feature_list.json', '.project-gate.json']` | the file names that make a directory a project, in priority order |
@@ -100,11 +101,15 @@ A patch with the same `id` **replaces the whole config** — it is not a deep me
 
 ### The project's own file
 
-A `.project-gate.json` inside the project may set nine keys: `mode`, the four
-`require*` switches, `enforcePdfHybrid`, `denyAcceptanceEdit`,
+A `.project-gate.json` inside the project may set ten keys: `enabled`, `mode`,
+the four `require*` switches, `enforcePdfHybrid`, `denyAcceptanceEdit`,
 `maxSteersPerTurn`, `language`. `projectRoot` and `markers` are deliberately
 absent — a repository that could re-point the root could police someone else's
 files, and one that could widen the markers could claim its parent directory.
+
+`enabled: false` is the supported way to retire the gate for one project
+without moving its markers: the ledger stays where it is, and
+`project-gate off <dir>` writes exactly that key (`on` removes it again).
 
 Three layers resolve in order: the project's file, then the profile's config,
 then what the marker implies. A malformed file (a trailing comma, a UTF-8 BOM) is

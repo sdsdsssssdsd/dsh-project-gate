@@ -6,6 +6,7 @@ All notable changes to this plugin are recorded here. The format follows [Keep a
 
 ### Added
 
+- **A per-project off switch.** `enabled` (default `true`) joins the config keys, and a project may set it in its own `.project-gate.json`. `enabled: false` forces `projectRoot` to the empty string, which is the existing "no root, no gate" path: all three hooks return without deciding anything, and the markers and the ledger stay exactly where they are. This replaces the workaround of renaming `feature_list.json`, which silently broke a project's own protocol. `project-gate off <dir>` writes the key and `project-gate on <dir>` removes it; `doctor` reports `enabled`, `disabledBy`, and treats a disabled project as not armed.
 - **`tools/sync-submit.mjs`, and a publishing cadence written down as a rule instead of a habit.** `AGENTS.md` §2 now requires a de-identified sync at every version bump, every milestone (a finished feature, or each ten commits), any change to `README*` / `docs/` / `templates/`, and before announcing a release. `node tools/sync-submit.mjs --check` is the gate: exit `0` when the snapshot matches the working tree, `3` with an added / changed / removed list when it does not. `package.json` exposes both as `npm run sync` and `npm run sync:check`.
 - The tool derives its root from its own location (`SRC` = repository root, `DST` = `<repository>/github submit`), so neither path is hard-coded any more.
 

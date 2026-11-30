@@ -95,6 +95,7 @@ cordis_inspect_query
 
 | 键 | 默认 | 作用 |
 |---|---|---|
+| `enabled` | `true` | `false` = 在这里退休：根被强制为空串，三个钩子全部放行。项目可写在自己的 `.project-gate.json`，profile 里写则全局停用 |
 | `projectRoot` | `'auto'` | `'auto'` 跟随会话上溯；绝对路径只钉一个项目；`''` 全关 |
 | `mode` | `''` | `'full'` / `'lite'`；留空表示按标记推断（`feature_list.json`→full，其余→lite） |
 | `markers` | `['feature_list.json', '.project-gate.json']` | 认领项目的文件名，顺序即优先级 |
@@ -112,10 +113,13 @@ cordis_inspect_query
 
 ### 项目自己那份配置
 
-`.project-gate.json` 既是标记，也是项目自己的配置文件。只认这九个键：
+`.project-gate.json` 既是标记，也是项目自己的配置文件。只认这十个键：
 
-`mode`、`requireAcceptance`、`requireCommit`、`requireProgressAppend`、`requireCouncil`、
-`enforcePdfHybrid`、`denyAcceptanceEdit`、`maxSteersPerTurn`、`language`。
+`enabled`、`mode`、`requireAcceptance`、`requireCommit`、`requireProgressAppend`、
+`requireCouncil`、`enforcePdfHybrid`、`denyAcceptanceEdit`、`maxSteersPerTurn`、`language`。
+
+想停掉某个项目又不想搬走它的台账，写 `{"enabled": false}` 即可：
+`project-gate off <dir>` 就是写这一行，`on` 把它删掉。
 
 **`projectRoot` 与 `markers` 刻意不在此列**：被审对象不能把门禁指向别人的文件，也不能靠放宽
 标记去认领父目录。作用域由会话与 profile 决定，不由被审的仓库决定。

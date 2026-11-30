@@ -48,6 +48,14 @@ export const name = 'project-gate'
 
 export const DEFAULTS = {
   /**
+   * The master switch, and the one a project may set for itself. `false` in a
+   * project's `.project-gate.json` retires the gate there without moving its
+   * markers or touching its ledger — a project that no longer wants to be
+   * policed should not have to hide the files it still uses. Setting it in the
+   * profile disables the gate everywhere.
+   */
+  enabled: true,
+  /**
    * 'auto' follows the session's own working directory and arms the gate only
    * where a feature_list.json actually exists — that is what lets one install
    * serve every project instead of the single path hard-coded at setup time.
@@ -96,6 +104,7 @@ export let Config
 try {
   const { default: z } = await import('@deepseek-ai/schemastery')
   Config = z.object({
+    enabled: z.boolean().default(DEFAULTS.enabled),
     projectRoot: z.string().default(DEFAULTS.projectRoot),
     mode: z.string().default(DEFAULTS.mode),
     markers: z.array(z.string()).default(DEFAULT_MARKERS),
@@ -253,10 +262,16 @@ export async function resolveRoot(cfg, agent) {
  */
 export function withScope(cfg, scope) {
   const merged = { ...(cfg ?? {}), ...(scope?.project ?? {}) }
-  merged.projectRoot = scope?.root ?? ''
+  // One switch turns every hook off: with no root the three hooks return before
+  // they look at anything, so `enabled: false` needs no branch of its own.
+  const enabled = merged.enabled !== false
+  merged.enabled = enabled
+  merged.projectRoot = enabled ? (scope?.root ?? '') : ''
 
   const named = String(merged.mode ?? '').trim().toLowerCase()
-  merged.mode = MODES.has(named) ? named : defaultModeOf(scope?.marker ?? '')
+  merged.mode = enabled
+    ? MODES.has(named) ? named : defaultModeOf(scope?.marker ?? '')
+    : 'lite'
 
   const budget = Number(merged.maxSteersPerTurn)
   merged.maxSteersPerTurn = Number.isFinite(budget)

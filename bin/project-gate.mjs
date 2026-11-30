@@ -49,6 +49,8 @@ function usage(tty) {
     '  project-gate doctor [dir]          只读：这个目录会不会被接管、接管后要求什么',
     '  project-gate init   [dir]          轻量接入：写 .project-gate.json（只拦三种旁路）',
     '  project-gate init   [dir] --full   完整接入：另加 feature_list.json / progress.md / council/',
+    '  project-gate off    [dir]          停用：写 .project-gate.json 的 enabled:false（标记与台账不动）',
+    '  project-gate on     [dir]          恢复：删掉 enabled 键，回到默认接管',
     '',
     head('选 项'),
     '  --full     完整协议（收工门四件：acceptance → progress → commit → council）',
@@ -208,9 +210,13 @@ async function doctor(dir) {
   return {
     command: 'doctor',
     dir,
-    armed: facts.marker !== '',
+    armed: facts.enabled && facts.marker !== '',
+    enabled: facts.enabled,
+    disabledBy: facts.enabled ? '' : PROJECT_FILE,
     marker: facts.marker,
-    markerMeaning: facts.markerMeaning,
+    markerMeaning: facts.enabled
+      ? facts.markerMeaning
+      : `项目自行关闭（${PROJECT_FILE}: enabled=false）`,
     mode: facts.mode,
     shadowedBy: facts.marker === 'feature_list.json' && (await exists(join(dir, PROJECT_FILE))) ? PROJECT_FILE : '',
     project,
@@ -231,6 +237,13 @@ function reportDoctor(facts, tty) {
   const no = paint(RED, '否', tty)
   out.push(`${paint('\u001b[1m', '目录', tty)} ${facts.dir}`)
   out.push(`${paint('\u001b[1m', '接管', tty)} ${facts.armed ? yes : no}  ${paint(DIM, facts.markerMeaning, tty)}`)
+
+  if (!facts.enabled) {
+    out.push('')
+    out.push(`这个目录被 ${PROJECT_FILE} 里的 ${paint(YELLOW, 'enabled: false', tty)} 关掉了，会话在这里不受影响。`)
+    out.push(`标记文件仍在（${facts.marker || '无'}），台账不用搬走。要恢复：project-gate on "${facts.dir}"`)
+    return out.join('\n')
+  }
 
   if (!facts.armed) {
     out.push('')
@@ -278,7 +291,62 @@ function reportDoctor(facts, tty) {
   }
 
   out.push('')
-  out.push(paint(DIM, '本命令只读；改行为编辑 .project-gate.json（mode 等九键），改作用域改 profile 的 project-gate 配置。', tty))
+  out.push(paint(DIM, '本命令只读；改行为编辑 .project-gate.json（enabled 等十键），改作用域改 profile 的 project-gate 配置。', tty))
+  return out.join('\n')
+}
+
+/**
+ * Flip the one switch a project owns for itself.
+ *
+ * Reads the file raw rather than through `readProjectConfig`, so keys this
+ * version does not know about survive the rewrite. `off` writes
+ * `enabled: false`; `on` removes the key instead of writing `true`, so a
+ * project that never chose anything goes back to the default it inherits.
+ */
+async function setEnabled(dir, enabled) {
+  const path = join(dir, PROJECT_FILE)
+  let body = {}
+  try {
+    const raw = (await readFile(path, 'utf8')).replace(/^\uFEFF/, '')
+    const parsed = JSON.parse(raw)
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) body = parsed
+  } catch (error) {
+    if (error?.code !== 'ENOENT') throw new Error(`${path} 无法解析：${error.message}`)
+  }
+
+  let state
+  if (enabled) {
+    if (!('enabled' in body)) {
+      state = 'already'
+    } else {
+      delete body.enabled
+      state = 'rewrote'
+    }
+  } else {
+    if (body.enabled === false) {
+      state = 'already'
+    } else {
+      body.enabled = false
+      state = 'rewrote'
+    }
+  }
+
+  if (state === 'rewrote') {
+    await mkdir(dirname(path), { recursive: true })
+    await writeFile(path, `${JSON.stringify(body, null, 2)}\n`, 'utf8')
+  }
+  return { dir, enabled, path, state }
+}
+
+function reportSwitch(result, tty) {
+  const label = result.enabled ? '打开' : '关闭'
+  const verb = result.state === 'already' ? paint(DIM, '已是该状态', tty) : paint(GREEN, '已写入', tty)
+  const out = [`${paint('\u001b[1m', label, tty)} ${result.dir}  ${verb}  ${paint(DIM, result.path, tty)}`]
+  if (!result.enabled) {
+    out.push(paint(DIM, '标记文件与台账原样保留；插件在这个目录（及其子目录）不再判定任何东西。', tty))
+  } else {
+    out.push(paint(DIM, 'enabled 键已移除，回到默认（true）；接管与否仍由上一次 doctor 显示的 marker 决定。', tty))
+  }
   return out.join('\n')
 }
 
@@ -353,6 +421,13 @@ async function main() {
       const result = await init(dir, options)
       process.stdout.write(
         options.json ? `${JSON.stringify(result, null, 2)}\n` : `${reportInit(result, tty)}\n`,
+      )
+      return 0
+    }
+    if (options.command === 'off' || options.command === 'on') {
+      const result = await setEnabled(dir, options.command === 'on')
+      process.stdout.write(
+        options.json ? `${JSON.stringify(result, null, 2)}\n` : `${reportSwitch(result, tty)}\n`,
       )
       return 0
     }

@@ -237,3 +237,39 @@ test('auto follows the session directory and re-reads when the markers change', 
   // remembered the first answer, because the question changed.
   assert.equal((await resolveScope({ projectRoot: 'auto' }, agent)).root, root)
 })
+
+test('a project can retire the gate for itself without moving its markers', async (t) => {
+  const base = await sandbox()
+  t.after(() => rm(base, { recursive: true, force: true }))
+  const root = join(base, 'proj')
+  await put(root, 'feature_list.json', '{"features":[]}')
+  await armedWithProjectFile(root, { enabled: false })
+
+  // The marker is still there and still implies full — opting out is not a
+  // downgrade of the contract, it is a statement that there is no contract here.
+  const facts = await survey(root)
+  assert.equal(facts.marker, 'feature_list.json')
+  assert.equal(facts.mode, 'full')
+  assert.equal(facts.enabled, false)
+
+  const scope = await resolveScope({ projectRoot: 'auto' }, { session: { header: { cwd: root } } })
+  const merged = withScope({}, scope)
+  assert.equal(merged.enabled, false)
+  assert.equal(merged.projectRoot, '')
+  assert.equal(merged.mode, 'lite')
+
+  // And with no root, the turn-end judgement has nothing to judge.
+  const verdict = decideTurnEnd({ root: '', calls: [], steers: 0 }, merged)
+  assert.equal(verdict.kind, 'allow')
+})
+
+test('enabled survives the project-key filter, and its absence means true', async (t) => {
+  const base = await sandbox()
+  t.after(() => rm(base, { recursive: true, force: true }))
+  const root = join(base, 'proj')
+  await put(root, PROJECT_FILE, JSON.stringify({ enabled: false, mode: 'lite', unknownKey: 1 }))
+
+  assert.deepEqual(await readProjectConfig(root), { enabled: false, mode: 'lite' })
+  assert.equal((await survey(root)).enabled, false)
+  assert.equal((await survey(join(base, 'nothing'))).enabled, true)
+})
