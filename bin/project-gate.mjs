@@ -218,7 +218,9 @@ async function doctor(dir) {
       ? facts.markerMeaning
       : `项目自行关闭（${PROJECT_FILE}: enabled=false）`,
     mode: facts.mode,
-    shadowedBy: facts.marker === 'feature_list.json' && (await exists(join(dir, PROJECT_FILE))) ? PROJECT_FILE : '',
+    // Only meaningful while the gate is on: it means the lite marker exists but
+    // the full one wins. A disabled project is not shadowed, it is retired.
+    shadowedBy: facts.enabled && facts.marker === 'feature_list.json' && (await exists(join(dir, PROJECT_FILE))) ? PROJECT_FILE : '',
     project,
     files: {
       featureList: facts.hasFeatureList,
