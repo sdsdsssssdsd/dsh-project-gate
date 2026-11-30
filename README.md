@@ -165,6 +165,26 @@ Live check after install:
 4. Do the same edit in a `lite` project. Nothing should be pushed back — the guards fired, the contract did not apply.
 5. Open a session in a directory with no marker anywhere above it. Nothing should be enforced — the gate is off there.
 
+## Publishing (maintainers)
+
+This repository is public, and `github submit/` is its de-identified snapshot, pushed to the same
+remote's `main`. The snapshot is rebuilt, never edited: change the working tree, then re-sync.
+
+```sh
+node tools/sync-submit.mjs            # rewrite the snapshot's files, keep its .git
+node tools/sync-submit.mjs --check    # exit 0 = in sync, 3 = stale
+```
+
+Sync is required on every version bump, every milestone (a finished feature, or each ten
+commits), any change to `README*` / `docs/` / `templates/`, and immediately before announcing a
+release. `npm run sync:check` is the gate: a stale snapshot is technical debt, not a release.
+
+`tools/` itself never enters the snapshot — its substitution table quotes the very strings it
+removes. Absolute paths, the local user name, the maintainer's mirror endpoint and a university
+library reference become placeholders; synthetic fixture paths (`E:\p`, `E:\demo`) stay, because
+assertions compare against them. `PUBLISHING.md` inside the snapshot lists categories only, and
+the sync prints `residual scan (0)` when nothing personal is left.
+
 ## Limits
 
 - Splits the command line on shell separators and reads each simple command as argv, but does not execute a shell: `git -C <dir> commit`, `cd repo && git commit` and `git.exe commit` are all seen; a `node --test` hidden inside a script file still is not.

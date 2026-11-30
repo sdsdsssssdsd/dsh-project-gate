@@ -2,6 +2,19 @@
 
 All notable changes to this plugin are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **`tools/sync-submit.mjs`, and a publishing cadence written down as a rule instead of a habit.** `AGENTS.md` §2 now requires a de-identified sync at every version bump, every milestone (a finished feature, or each ten commits), any change to `README*` / `docs/` / `templates/`, and before announcing a release. `node tools/sync-submit.mjs --check` is the gate: exit `0` when the snapshot matches the working tree, `3` with an added / changed / removed list when it does not. `package.json` exposes both as `npm run sync` and `npm run sync:check`.
+- The tool derives its root from its own location (`SRC` = repository root, `DST` = `<repository>/github submit`), so neither path is hard-coded any more.
+
+### Fixed
+
+- `github submit/PUBLISHING.md` listed every substitution as `original → replacement`, republishing the machine paths, the local account name and the maintainer's mirror endpoint that the file exists to remove. It now names categories only, and is scanned by the same rules immediately after it is written.
+- The sync deleted the snapshot directory wholesale, `.git` included. The next run then found the parent repository instead — which is why `git status` reported `ahead of 'origin/main' by 5 commits` while the file being looked for was absent from `HEAD`. Files are now replaced one by one and `.git` is left alone.
+- `tools/` is skipped when building the snapshot: the substitution table quotes the very strings it removes.
+
 ## [0.3.0] - 2026-11-30
 
 ### Added

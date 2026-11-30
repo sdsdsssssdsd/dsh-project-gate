@@ -223,11 +223,27 @@ npm test                             # 同上，57 条
 │   ├── design.md         为什么是这三个钩子、为什么不用 pre-step、根怎么解析、合议层为什么长这样
 │   ├── rules.md          判定规则表
 │   └── reconnaissance.md 源码侦察记录（文件 + 行号）
+├── tools\
+│   └── sync-submit.mjs   去隐私化同步：重建 github submit\，--check 判落后
+├── github submit\        公开快照（独立 git 仓，force-push 到同一远端）
 ├── package.json
 ├── cordis.patch.yml
 └── icon.svg
 ```
 
-## 十、许可
+## 十、发布与去隐私化同步（维护者）
+
+这个仓库是公开的，`github submit/` 是它的去隐私化快照，推到同一个远端的 `main`。快照只重建、不手改：改主树，然后重新同步。
+
+```powershell
+node tools\sync-submit.mjs            # 重写快照的文件，保留它的 .git
+node tools\sync-submit.mjs --check    # exit 0 = 已同步，3 = 落后
+```
+
+必须同步的时机：版本号变更、里程碑（一项 feature 收工或每满十个提交）、`README*` / `docs/` / `templates/` 的对外表述变化、以及对外宣布之前。`npm run sync:check` 就是那道门——快照落后算技术债，不算发版。
+
+`tools/` 永不进快照：它的替换表原文正是要被删掉的东西。机器路径、本地用户名、维护者的镜像端点、一处高校图书馆引用都换成占位符；测试里的合成路径（`E:\p`、`E:\demo`）故意保留，因为断言拿它们做比较。快照里的 `PUBLISHING.md` 只列类别，同步输出 `residual scan (0)` 才说明没剩个人痕迹。
+
+## 十一、许可
 
 MIT，见 [LICENSE](./LICENSE)。

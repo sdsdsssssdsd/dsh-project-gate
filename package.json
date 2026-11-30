@@ -10,7 +10,9 @@
   },
   "scripts": {
     "test": "node --test test/policy.test.js test/council.test.js test/root.test.js test/scope.test.js",
-    "doctor": "node bin/project-gate.mjs doctor"
+    "doctor": "node bin/project-gate.mjs doctor",
+    "sync": "node tools/sync-submit.mjs",
+    "sync:check": "node tools/sync-submit.mjs --check"
   },
   "exports": {
     ".": "./index.js",

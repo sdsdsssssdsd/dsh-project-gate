@@ -1,7 +1,7 @@
 # Publishing notes
 
 This directory is a **de-identified snapshot** of the working repository, produced by
-`design/_tools/sync-submit.mjs` in the private tree. It is regenerated wholesale; edits made
+`tools/sync-submit.mjs` in the private tree. It is regenerated wholesale; edits made
 here are lost on the next sync. Make changes upstream instead.
 
 ## What was removed
@@ -31,9 +31,13 @@ names categories instead of quoting the original strings. Keep it that way when 
 ## Regenerating
 
 ```sh
-node design/_tools/sync-submit.mjs            # writes this directory
-node design/_tools/sync-submit.mjs --dry      # report only
+node tools/sync-submit.mjs            # rewrite this directory (its .git is preserved)
+node tools/sync-submit.mjs --check    # exit 3 when the snapshot is stale
+node tools/sync-submit.mjs --dry      # report only
 ```
+
+Per the publishing cadence in `AGENTS.md`, `--check` must exit 0 before a version bump is
+called done.
 
 Tests are expected to pass inside the snapshot as well:
 
