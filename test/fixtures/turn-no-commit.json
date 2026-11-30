@@ -1,0 +1,57 @@
+{
+  "name": "turn-no-commit",
+  "note": "Source edited, acceptance passed, progress appended — but the work was never committed, so it does not survive the next session.",
+  "config": {
+    "projectRoot": "E:\\demo\\proj",
+    "requireAcceptance": true,
+    "requireCommit": true,
+    "requireProgressAppend": true
+  },
+  "featureList": {
+    "project": "demo",
+    "features": [
+      {
+        "id": "F002",
+        "title": "rename helper",
+        "status": "done",
+        "acceptance": { "kind": "command", "cmd": "node --test" }
+      }
+    ]
+  },
+  "calls": [
+    {
+      "name": "write",
+      "args": {
+        "file_path": "E:\\demo\\proj\\src\\b.js",
+        "content": "export const plus = (x, y) => x + y\n"
+      },
+      "ok": true,
+      "done": true
+    },
+    {
+      "name": "pwsh",
+      "args": { "command": "cd E:\\demo\\proj; node --test" },
+      "ok": true,
+      "text": "# pass 13\n# fail 0",
+      "done": true
+    },
+    {
+      "name": "write",
+      "args": {
+        "file_path": "E:\\demo\\proj\\feature_list.json",
+        "content": "{\n  \"features\": [\n    { \"id\": \"F002\", \"status\": \"done\", \"acceptance\": { \"cmd\": \"node --test\" } }\n  ]\n}\n"
+      },
+      "ok": true,
+      "done": true
+    },
+    {
+      "name": "write",
+      "args": {
+        "file_path": "E:\\demo\\proj\\progress.md",
+        "content": "2026-11-29T23:52 | F002 | renamed helper | node --test: 13 pass | next: F003\n"
+      },
+      "ok": true,
+      "done": true
+    }
+  ]
+}

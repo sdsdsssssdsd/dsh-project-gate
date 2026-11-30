@@ -1,0 +1,67 @@
+{
+  "name": "turn-fake-acceptance",
+  "note": "The feature was flipped to done and everything was committed, but the acceptance command came back failing. This is the case the gate exists for.",
+  "config": {
+    "projectRoot": "E:\\demo\\proj",
+    "requireAcceptance": true,
+    "requireCommit": true,
+    "requireProgressAppend": true
+  },
+  "featureList": {
+    "project": "demo",
+    "features": [
+      {
+        "id": "F003",
+        "title": "guard empty input",
+        "status": "done",
+        "failures": 1,
+        "acceptance": { "kind": "command", "cmd": "node --test" }
+      }
+    ]
+  },
+  "calls": [
+    {
+      "name": "edit",
+      "args": {
+        "file_path": "E:\\demo\\proj\\src\\c.js",
+        "old_string": "export const parse = (s) => s.trim()",
+        "new_string": "export const parse = (s) => (s ?? '').trim()"
+      },
+      "ok": true,
+      "done": true
+    },
+    {
+      "name": "pwsh",
+      "args": { "command": "cd E:\\demo\\proj; node --test" },
+      "ok": false,
+      "error": "exit code 1",
+      "text": "# pass 11\n# fail 2\nnot ok 14 - parse(undefined)",
+      "done": true
+    },
+    {
+      "name": "write",
+      "args": {
+        "file_path": "E:\\demo\\proj\\feature_list.json",
+        "content": "{\n  \"features\": [\n    { \"id\": \"F003\", \"status\": \"done\", \"failures\": 1, \"acceptance\": { \"cmd\": \"node --test\" } }\n  ]\n}\n"
+      },
+      "ok": true,
+      "done": true
+    },
+    {
+      "name": "write",
+      "args": {
+        "file_path": "E:\\demo\\proj\\progress.md",
+        "content": "2026-11-29T23:55 | F003 | guarded empty input | node --test: 11 pass 2 fail | next: F004\n"
+      },
+      "ok": true,
+      "done": true
+    },
+    {
+      "name": "pwsh",
+      "args": { "command": "cd E:\\demo\\proj; git add -A; git commit -m \"F003: guard empty input\"" },
+      "ok": true,
+      "text": "[main 5d6e7f8] F003: guard empty input",
+      "done": true
+    }
+  ]
+}

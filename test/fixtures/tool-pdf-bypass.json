@@ -1,0 +1,20 @@
+{
+  "name": "tool-pdf-bypass",
+  "note": "A bare --execute is the documented misconfiguration: it falls into the structured converter and writes _MD/ instead of _混合/.",
+  "config": {
+    "projectRoot": "E:\\demo\\proj",
+    "enforcePdfHybrid": true
+  },
+  "featureList": {
+    "project": "demo",
+    "features": []
+  },
+  "calls": [
+    {
+      "name": "pwsh",
+      "args": {
+        "command": "cd D:\\tools\\PDF2MD; C:\\python\\python3-12.3\\python.exe -m app.core convert \"E:\\demo\\proj\\in\\paper.pdf\" --execute --json"
+      }
+    }
+  ]
+}

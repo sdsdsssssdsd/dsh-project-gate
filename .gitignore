@@ -1,0 +1,11 @@
+node_modules/
+*.log
+*.bak
+*.bak-*
+.DS_Store
+Thumbs.db
+.plugin-market/
+coverage/
+.nyc_output/
+*.tgz
+github submit/

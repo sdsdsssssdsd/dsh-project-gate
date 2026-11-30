@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Project gate",
+    "description": "Keeps a turn from closing on work that was not delivered. When source changed, the turn must run the project's own acceptance command, leave a line in progress.md and commit; three named shortcuts are refused before they run. Inert until a project root is configured."
+  }
+}

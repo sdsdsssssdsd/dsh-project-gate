@@ -1,0 +1,37 @@
+<mxGraphModel adaptiveColors="auto"><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="title" value="命令解析链 · hasGitCommit 如何判定" style="text;html=1;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;" vertex="1" parent="1"><mxGeometry x="40" y="16" width="820" height="34" as="geometry"/></mxCell>
+<mxCell id="s0" value="原始命令字符串&lt;br&gt;&lt;small&gt;commandOf(call)：command / cmd / script / code / text / stdin&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#9DB8F2;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="40" y="66" width="820" height="58" as="geometry"/></mxCell>
+
+<mxCell id="s1" value="segmentsOf&lt;br&gt;&lt;small&gt;按 ; &amp; | \n \r 切段，引号内的分隔符不切&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#9DB8F2;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="40" y="164" width="240" height="86" as="geometry"/></mxCell>
+<mxCell id="s2" value="tokensOf&lt;br&gt;&lt;small&gt;引号感知 argv 切分，保留原始大小写&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#9DB8F2;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="330" y="164" width="240" height="86" as="geometry"/></mxCell>
+<mxCell id="s3" value="该段是 git 命令？&lt;br&gt;&lt;small&gt;isGitWord：先剥路径再匹配 git(.exe|.cmd|.bat)&lt;/small&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF6E0;strokeColor=#E8C36A;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="620" y="158" width="240" height="98" as="geometry"/></mxCell>
+
+<mxCell id="f1" value="跳过包装器&lt;br&gt;&lt;small&gt;env time exec command nohup sudo doas nice ionice stdbuf&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F4F7;strokeColor=#B8C0CC;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="40" y="290" width="240" height="86" as="geometry"/></mxCell>
+<mxCell id="f2" value="跳过 k=v 赋值&lt;br&gt;&lt;small&gt;FOO=1 git commit 里的前缀&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F4F7;strokeColor=#B8C0CC;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="330" y="290" width="240" height="86" as="geometry"/></mxCell>
+<mxCell id="f3" value="跳过 git 全局选项&lt;br&gt;&lt;small&gt;-C -c --git-dir --work-tree --namespace --config-env --super-prefix --exec-path&lt;br&gt;这些选项要连下一个词一起吞掉&lt;/small&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F2F4F7;strokeColor=#B8C0CC;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="620" y="282" width="240" height="102" as="geometry"/></mxCell>
+
+<mxCell id="s4" value="首个不以 - 开头的词 = 子命令" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EEF4FF;strokeColor=#9DB8F2;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="330" y="428" width="240" height="70" as="geometry"/></mxCell>
+<mxCell id="s5" value="子命令 == &quot;commit&quot;？" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFF6E0;strokeColor=#E8C36A;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="330" y="536" width="240" height="86" as="geometry"/></mxCell>
+
+<mxCell id="yes" value="hasCommit = true" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#E7F6EC;strokeColor=#8BCB9F;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="90" y="650" width="220" height="56" as="geometry"/></mxCell>
+<mxCell id="no" value="hasCommit = false" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDECEC;strokeColor=#EBA3A3;fontColor=#1B1F24;fontSize=14;" vertex="1" parent="1"><mxGeometry x="590" y="650" width="220" height="56" as="geometry"/></mxCell>
+
+<mxCell id="e1" edge="1" parent="1" source="s0" target="s1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e2" edge="1" parent="1" source="s1" target="s2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e3" edge="1" parent="1" source="s2" target="s3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+<mxCell id="e4" edge="1" parent="1" source="s3" target="f1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e4l" value="是，逐词扫描" style="edgeLabel;html=1;fontSize=12;align=center;verticalAlign=middle;resizable=0;" vertex="1" connectable="0" parent="e4"><mxGeometry x="0" y="0" relative="1" as="geometry"/></mxCell>
+<mxCell id="e5" edge="1" parent="1" source="s3" target="no" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#C9302C;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e5l" value="否，跳过该段" style="edgeLabel;html=1;fontSize=12;fontColor=#C9302C;align=center;verticalAlign=middle;resizable=0;" vertex="1" connectable="0" parent="e5"><mxGeometry x="0" y="0" relative="1" as="geometry"/></mxCell>
+
+<mxCell id="e6" edge="1" parent="1" source="f1" target="f2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e7" edge="1" parent="1" source="f2" target="f3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e8" edge="1" parent="1" source="f3" target="s4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e9" edge="1" parent="1" source="s4" target="s5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;"><mxGeometry relative="1" as="geometry"/></mxCell>
+
+<mxCell id="e10" edge="1" parent="1" source="s5" target="yes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#1E7F3E;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e10l" value="是" style="edgeLabel;html=1;fontSize=12;fontColor=#1E7F3E;align=center;verticalAlign=middle;resizable=0;" vertex="1" connectable="0" parent="e10"><mxGeometry x="0" y="0" relative="1" as="geometry"/></mxCell>
+<mxCell id="e11" edge="1" parent="1" source="s5" target="no" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=12;fontColor=#C9302C;"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e11l" value="否" style="edgeLabel;html=1;fontSize=12;fontColor=#C9302C;align=center;verticalAlign=middle;resizable=0;" vertex="1" connectable="0" parent="e11"><mxGeometry x="0" y="0" relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel>

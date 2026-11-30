@@ -1,0 +1,55 @@
+{
+  "name": "dsh-project-gate",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Refuses to let a turn close when the project's acceptance command was not actually run, the work was not committed, progress was not recorded, or a round of self/external judgement was not written down.",
+  "main": "./index.js",
+  "bin": {
+    "project-gate": "./bin/project-gate.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/policy.test.js test/council.test.js test/root.test.js test/scope.test.js",
+    "doctor": "node bin/project-gate.mjs doctor"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./cli": "./bin/project-gate.mjs"
+  },
+  "files": [
+    "index.js",
+    "bin",
+    "lib",
+    "locale",
+    "templates",
+    "docs",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "plugin",
+    "agent",
+    "acceptance",
+    "turn-guard",
+    "council"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.0.1",
+    "@deepseek-ai/schemastery": "^3.18.1"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

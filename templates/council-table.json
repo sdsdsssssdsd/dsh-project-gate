@@ -1,0 +1,29 @@
+{
+  "_readme": "这是待填骨架。空值会被 validateCouncil 判成 council-invalid，那是设计意图：骨架表示\"还没做合议\"，不是\"合议通过\"。external.channel 必填 —— 它是\"真问过第二个模型\"的唯一证据，不是自己猜两遍。synthesis.agree 与 synthesis.conflict 至少填一个；每个 conflict 要有 topic / adopted / why，adopted 取 self|external|both|neither|merged。evidence 项：self 侧给 path 或 quote；external 侧必须给 quote（原文照抄）。",
+  "schema": "council/v1",
+  "round": 1,
+  "at": "2026-11-29T21:10:09.464Z",
+  "subject": "",
+  "self": {
+    "verdict": "",
+    "claim": "",
+    "evidence": [],
+    "confidence": 0
+  },
+  "external": {
+    "channel": "gpt-consult",
+    "endpoint": "https://your-mirror.example/",
+    "verdict": "",
+    "claim": "",
+    "evidence": [],
+    "confidence": 0,
+    "raw": ""
+  },
+  "synthesis": {
+    "decision": "",
+    "agree": [],
+    "conflict": [],
+    "rationale": "",
+    "next_action": ""
+  }
+}

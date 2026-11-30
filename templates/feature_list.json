@@ -1,0 +1,86 @@
+{
+  "_readme": [
+    "本文件是选任务的唯一合法来源（AGENTS.md §1）。",
+    "字段：",
+    "  id            唯一编号，按创建顺序递增，如 F001",
+    "  title         一句话，动词开头，可验收",
+    "  status        pending | in_progress | done | failed | skipped | split",
+    "  priority      数字，越大越先做；同优先级按 id 升序",
+    "  depends       依赖的 id 数组；全部 done 才可被选中",
+    "  estimate_min  预估分钟；>120 必须先拆子项",
+    "  acceptance    { kind:'command', cmd, expect_exit, expect_contains } 或 { kind:'assert', checks:[...] }",
+    "  failures      连续失败次数；>=2 触发 T3（AGENTS.md §4）",
+    "  done_at       ISO 时间，仅 done 项填",
+    "  parent        子项指向被拆分的父项 id",
+    "  notes         实现约束 / 已知坑（可选）"
+  ],
+  "project": "<PROJECT_NAME>",
+  "root": "<PROJECT_ROOT>",
+  "updated_at": "<ISO8601>",
+  "features": [
+    {
+      "id": "F001",
+      "title": "示例：新增只读校验脚本并通过全部断言",
+      "status": "done",
+      "priority": 100,
+      "depends": [],
+      "estimate_min": 30,
+      "acceptance": {
+        "kind": "command",
+        "cmd": "python scripts/check_docs_index.py",
+        "expect_exit": 0,
+        "expect_contains": "RESULT duplicate_numbers=0"
+      },
+      "failures": 0,
+      "done_at": "2026-11-29T22:45:04+08:00",
+      "notes": "只读，不得写入任何文件"
+    },
+    {
+      "id": "F002",
+      "title": "示例：修正 README 目录树顺序",
+      "status": "pending",
+      "priority": 90,
+      "depends": ["F001"],
+      "estimate_min": 10,
+      "acceptance": {
+        "kind": "assert",
+        "checks": [
+          "13-会话交接.md 位于 12-宿主重启规则.md 之后",
+          "docs 树序号连续无跳号",
+          "check_docs_index.py 仍 PASS"
+        ]
+      },
+      "failures": 0
+    },
+    {
+      "id": "F003",
+      "title": "示例：把一个 3 小时的大任务拆成子项",
+      "status": "split",
+      "priority": 50,
+      "depends": [],
+      "estimate_min": 180,
+      "acceptance": {
+        "kind": "assert",
+        "checks": ["全部子项 done"]
+      },
+      "failures": 0,
+      "notes": "拆成 F003a / F003b / F003c，各 ≤60 分钟"
+    },
+    {
+      "id": "F003a",
+      "title": "示例子项：先做数据抽样与格式确认",
+      "status": "pending",
+      "priority": 50,
+      "depends": [],
+      "estimate_min": 40,
+      "parent": "F003",
+      "acceptance": {
+        "kind": "command",
+        "cmd": "python scripts/sample_check.py --limit 5",
+        "expect_exit": 0,
+        "expect_contains": "OK"
+      },
+      "failures": 0
+    }
+  ]
+}

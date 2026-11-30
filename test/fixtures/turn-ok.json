@@ -1,0 +1,64 @@
+{
+  "name": "turn-ok",
+  "note": "Everything the gate asks for happened: source edit, passing acceptance, feature_list update, progress append, commit.",
+  "config": {
+    "projectRoot": "E:\\demo\\proj",
+    "requireAcceptance": true,
+    "requireCommit": true,
+    "requireProgressAppend": true
+  },
+  "featureList": {
+    "project": "demo",
+    "features": [
+      {
+        "id": "F001",
+        "title": "add adder",
+        "status": "done",
+        "acceptance": { "kind": "command", "cmd": "node --test" }
+      }
+    ]
+  },
+  "calls": [
+    {
+      "name": "write",
+      "args": {
+        "file_path": "E:\\demo\\proj\\src\\a.js",
+        "content": "export const add = (x, y) => x + y\n"
+      },
+      "ok": true,
+      "done": true
+    },
+    {
+      "name": "pwsh",
+      "args": { "command": "cd E:\\demo\\proj; node --test" },
+      "ok": true,
+      "text": "# pass 12\n# fail 0",
+      "done": true
+    },
+    {
+      "name": "write",
+      "args": {
+        "file_path": "E:\\demo\\proj\\feature_list.json",
+        "content": "{\n  \"features\": [\n    { \"id\": \"F001\", \"status\": \"done\", \"acceptance\": { \"cmd\": \"node --test\" } }\n  ]\n}\n"
+      },
+      "ok": true,
+      "done": true
+    },
+    {
+      "name": "write",
+      "args": {
+        "file_path": "E:\\demo\\proj\\progress.md",
+        "content": "2026-11-29T23:50 | F001 | added add() | node --test: 12 pass | next: F002\n"
+      },
+      "ok": true,
+      "done": true
+    },
+    {
+      "name": "pwsh",
+      "args": { "command": "cd E:\\demo\\proj; git add -A; git commit -m \"F001: add add()\"" },
+      "ok": true,
+      "text": "[main 1a2b3c4] F001: add add()",
+      "done": true
+    }
+  ]
+}
